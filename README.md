@@ -8,6 +8,8 @@ An admin creates the student and teacher accounts. There is no public sign-up.
 
 <img width="1680" alt="Examiq dashboard" src="https://github.com/user-attachments/assets/8153fe47-c4f5-46b3-9c8c-e112f026b4ac" />
 
+<br>
+
 ## How it works
 
 The home page asks who you are (teacher, student or admin) and opens the sign-in form for that role. You can only sign in with an account of the role you picked. The sign-in screen also lists a demo account for each role.
@@ -62,6 +64,8 @@ Only teachers see these numbers, on the result page.
 
 When a student submits, each paragraph or coding answer is sent to an AI model on [OpenRouter](https://openrouter.ai) (`deepseek/deepseek-r1-zero:free`), which is asked to reply "yes" or "no". If the answer is wrong, the model is asked for a short correct answer, which is shown on the result page. Teachers can override any mark by hand.
 
+<br>
+
 ## Tech stack
 
 | Part        | What                                                                |
@@ -107,6 +111,8 @@ The schema and row-level security policies live in the Supabase project; they ar
 - Exams are marked against the copy stored in the database, not the one sent by the browser.
 - The full student list (with emails) is only sent to admins and teachers.
 - The AI key is only used on the server, and only for marking a submitted exam.
+
+<br>
 
 ## Running it locally
 
