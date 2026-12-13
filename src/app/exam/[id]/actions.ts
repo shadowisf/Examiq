@@ -2,6 +2,7 @@
 
 import { generateID } from "@/app/utils/default/generateID";
 import { readCurrentUser } from "@/app/utils/default/readEntities";
+import { requireRole } from "@/app/utils/default/requireRole";
 import { createClient } from "@/app/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import OpenAI from "openai";
@@ -32,7 +33,9 @@ export async function readSingleExam(id: string) {
   }
 }
 
-export async function checkExam(formData: FormData, exam: any) {
+// Not exported: an exported function in a "use server" file can be called
+// by anyone, which would let them use the OpenRouter key for any prompt.
+async function checkExam(formData: FormData, exam: any) {
   const openai = new OpenAI({
     baseURL: "https://openrouter.ai/api/v1",
     apiKey: process.env.OPEN_ROUTER_API_KEY!,
@@ -117,14 +120,24 @@ export async function createResult(
   try {
     const supabase = await createClient();
 
+    await requireRole("student");
+
     const { currentUser, currentUserError } = await readCurrentUser();
 
-    const { results } = await checkExam(formData, exam);
+    // Grade against the exam stored in the database, not the copy sent by the
+    // browser, so a student can't submit their own answer key.
+    const { exam: storedExam, examError } = await readSingleExam(exam?.id);
+
+    if (examError || !storedExam) {
+      throw new Error("exam not found");
+    }
+
+    const { results } = await checkExam(formData, storedExam);
 
     const { error: tableError } = await supabase.from("result").insert({
       id: generateID("R"),
       student_id: currentUser?.user.id,
-      exam_id: exam.id,
+      exam_id: storedExam.id,
       contents: results.map(({ id, correctAnswer, studentAnswer, status }) => ({
         id,
         correctAnswer,

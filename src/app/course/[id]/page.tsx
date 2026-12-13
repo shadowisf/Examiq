@@ -49,7 +49,13 @@ export default async function Course({
             <CourseOptions
               currentUser={currentUser}
               course={course}
-              students={students}
+              // only teachers can edit a course, so only they need the full
+              // student list (it includes every student's email)
+              students={
+                currentUser?.user?.user_metadata?.role === "teacher"
+                  ? students
+                  : []
+              }
               studentsError={studentsError}
             />
 

@@ -6,10 +6,13 @@ import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { readCurrentUser } from "../utils/default/readEntities";
 import { generateID } from "../utils/default/generateID";
 import { formatDateTimeToUTC } from "../utils/default/formatDateTimeUTC";
+import { requireRole } from "../utils/default/requireRole";
 
 // ADMIN
 export async function createAccount(formData: FormData) {
   try {
+    await requireRole("admin");
+
     const supabase = createServiceClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!
@@ -45,6 +48,8 @@ export async function createAccount(formData: FormData) {
 
 export async function updateAccount(formData: FormData, user: any) {
   try {
+    await requireRole("admin");
+
     const supabase = createServiceClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!
@@ -78,6 +83,8 @@ export async function updateAccount(formData: FormData, user: any) {
 
 export async function deleteAccount(user: any) {
   try {
+    await requireRole("admin");
+
     const supabase = createServiceClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!
@@ -100,6 +107,8 @@ export async function deleteAccount(user: any) {
 
 export async function deleteStudentFromCourse(user: any) {
   try {
+    await requireRole("admin");
+
     const supabase = await createClient();
 
     const { data, error } = await supabase
@@ -141,6 +150,8 @@ export async function createCourse(
   selectedStudents: string[]
 ) {
   try {
+    await requireRole("teacher");
+
     const supabase = await createClient();
 
     const { currentUser, currentUserError } = await readCurrentUser();
@@ -181,6 +192,8 @@ export async function updateCourse(
   selectedStudents: string[]
 ) {
   try {
+    await requireRole("teacher");
+
     const supabase = await createClient();
 
     const { error } = await supabase
@@ -208,6 +221,8 @@ export async function updateCourse(
 
 export async function deleteCourse(course: any) {
   try {
+    await requireRole("teacher");
+
     const supabase = await createClient();
 
     const { error } = await supabase
@@ -230,6 +245,8 @@ export async function deleteCourse(course: any) {
 
 export async function createExam(formData: FormData, examItems: any[]) {
   try {
+    await requireRole("teacher");
+
     const supabase = await createClient();
 
     const { currentUser, currentUserError } = await readCurrentUser();
@@ -268,6 +285,8 @@ export async function updateExam(
   examItems: any[]
 ) {
   try {
+    await requireRole("teacher");
+
     const supabase = await createClient();
 
     const { error } = await supabase
@@ -296,6 +315,8 @@ export async function updateExam(
 
 export async function deleteExam(exam: any) {
   try {
+    await requireRole("teacher");
+
     const supabase = await createClient();
 
     const { error } = await supabase.from("exam").delete().eq("id", exam.id);
@@ -315,6 +336,8 @@ export async function deleteExam(exam: any) {
 
 export async function updateResult(updatedResult: any) {
   try {
+    await requireRole("teacher");
+
     const supabase = await createClient();
 
     const { error } = await supabase
@@ -338,6 +361,8 @@ export async function updateResult(updatedResult: any) {
 
 export async function deleteResult(result: any) {
   try {
+    await requireRole("teacher");
+
     const supabase = await createClient();
 
     const { error } = await supabase
