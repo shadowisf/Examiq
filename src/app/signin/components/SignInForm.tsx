@@ -9,6 +9,7 @@ import { signIn } from "../actions";
 import Image from "next/image";
 import InfoMessage from "@/app/components/InfoMessage";
 import Link from "next/link";
+import { demoAccounts } from "@/app/utils/default/demoAccounts";
 
 type SignInFormProps = {
   currentUser: any;
@@ -26,7 +27,7 @@ export default function SignInForm({
   const [error, setError] = useState("");
   const [userType, setUserType] = useState("");
 
-  const role = currentUser?.user?.user_metadata?.role ?? "guest";
+  const role = currentUser?.user?.app_metadata?.role ?? "guest";
   const displayName = currentUser?.user?.user_metadata?.display_name ?? "";
   const firstName = displayName ? displayName.split(" ")[0] : "";
 
@@ -83,9 +84,7 @@ export default function SignInForm({
                 <b>
                   use test account:
                   <br />
-                  email: {userType === "admin" && "admin@email.com"}
-                  {userType === "student" && "john@email.com"}
-                  {userType === "teacher" && "jane@email.com"}
+                  email: {demoAccounts[userType]}
                   <br />
                   password: {userType}
                 </b>

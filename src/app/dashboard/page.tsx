@@ -19,11 +19,6 @@ import TeacherResults from "./components/TeacherResults";
 
 export default async function Dashboard() {
   const { currentUser, currentUserError } = await readCurrentUser();
-  const { teachers = [], teachersError } = await readAllTeachers();
-  const { students = [], studentsError } = await readAllStudents();
-  const { courses = [], coursesError } = await readAllCourses();
-  const { exams = [], examsError } = await readAllExams();
-  const { results = [], resultsError } = await readAllResults();
 
   let filteredCourses: any;
   let filteredCourseIDs: any;
@@ -34,7 +29,26 @@ export default async function Dashboard() {
     redirect("/");
   }
 
-  switch (currentUser.user.user_metadata?.role) {
+  const role = currentUser.user.app_metadata?.role;
+
+  // only load what this role's dashboard shows
+  const [
+    { teachers = [], teachersError },
+    { students = [], studentsError },
+    { courses = [], coursesError },
+    { exams = [], examsError },
+    { results = [], resultsError },
+  ] = await Promise.all([
+    role === "admin" ? readAllTeachers() : { teachers: [], teachersError: null },
+    role === "admin" || role === "teacher"
+      ? readAllStudents()
+      : { students: [], studentsError: null },
+    readAllCourses(),
+    readAllExams(),
+    readAllResults(),
+  ]);
+
+  switch (role) {
     case "student":
       filteredCourses =
         courses?.filter((course) =>
@@ -90,13 +104,12 @@ export default async function Dashboard() {
   const email = currentUser.user.email;
   const username = email?.split("@")[0];
   const name = displayName ? firstName : username;
-  const role = currentUser.user.user_metadata?.role;
 
   let bentoContent;
   let mainContent;
 
   // admin role
-  if (role === undefined || role === "admin") {
+  if (role === "admin") {
     bentoContent = (
       <>
         <Link href="#students">
@@ -209,6 +222,17 @@ export default async function Dashboard() {
     );
   }
 
+  // signed in, but nobody gave this account a role
+  if (!mainContent) {
+    mainContent = (
+      <section>
+        <InfoMessage>
+          this account has no role yet. please contact your admin.
+        </InfoMessage>
+      </section>
+    );
+  }
+
   return (
     <main className="dashboard-page">
       <section className="header-container">
@@ -217,7 +241,7 @@ export default async function Dashboard() {
         <h1 className="big">
           aloha,{" "}
           <span>
-            {currentUser.user.user_metadata?.role === "admin" ? (
+            {role === "admin" ? (
               role
             ) : (
               <>

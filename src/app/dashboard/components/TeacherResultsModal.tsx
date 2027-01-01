@@ -38,7 +38,7 @@ export default function TeacherResultsModal({
                   <p>
                     correct answer:{" "}
                     <strong>
-                      {content.correctAnswer.replace(
+                      {String(content.correctAnswer ?? "").replace(
                         /\\boxed{([\s\S]*?)}/,
                         "$1"
                       )}

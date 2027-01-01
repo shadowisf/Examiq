@@ -59,7 +59,7 @@ export default function ResultOptions({
   }
 
   return (
-    currentUser.user.user_metadata.role === "teacher" && (
+    currentUser.user.app_metadata.role === "teacher" && (
       <>
         {isPending && <Loading />}
 

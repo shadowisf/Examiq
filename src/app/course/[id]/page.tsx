@@ -52,7 +52,7 @@ export default async function Course({
               // only teachers can edit a course, so only they need the full
               // student list (it includes every student's email)
               students={
-                currentUser?.user?.user_metadata?.role === "teacher"
+                currentUser?.user?.app_metadata?.role === "teacher"
                   ? students
                   : []
               }

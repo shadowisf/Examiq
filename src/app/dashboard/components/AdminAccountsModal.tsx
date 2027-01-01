@@ -33,7 +33,7 @@ export default function AdminAccountsModal({
           <select
             name="role"
             defaultValue={
-              isEditMode ? selectedUser.user_metadata.role : "student"
+              isEditMode ? selectedUser.app_metadata.role : "student"
             }
             required
           >

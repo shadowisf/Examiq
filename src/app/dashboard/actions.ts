@@ -2,34 +2,67 @@
 
 import { createClient } from "../utils/supabase/server";
 import { revalidatePath } from "next/cache";
-import { createClient as createServiceClient } from "@supabase/supabase-js";
+import { createServiceClient } from "../utils/supabase/service";
+import { isDemoAccount } from "../utils/default/demoAccounts";
 import { readCurrentUser } from "../utils/default/readEntities";
 import { generateID } from "../utils/default/generateID";
 import { formatDateTimeToUTC } from "../utils/default/formatDateTimeUTC";
 import { requireRole } from "../utils/default/requireRole";
 
 // ADMIN
+const managedRoles = ["student", "teacher"];
+
+// Admins manage students and teachers. Admin accounts and the demo accounts
+// can only be changed in the Supabase dashboard.
+async function requireManagedAccount(id: string) {
+  const { data, error } = await createServiceClient().auth.admin.getUserById(
+    id
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (!managedRoles.includes(data.user.app_metadata?.role)) {
+    throw new Error("this account can't be changed here");
+  }
+
+  if (isDemoAccount(data.user.email)) {
+    throw new Error("demo accounts can't be changed");
+  }
+}
+
+function readAccountForm(formData: FormData) {
+  const role = formData.get("role")?.toString() ?? "";
+  const name = formData.get("name")?.toString().trim() ?? "";
+  const email = formData.get("email")?.toString().trim() ?? "";
+
+  if (!managedRoles.includes(role)) {
+    throw new Error("choose student or teacher");
+  }
+
+  if (!name || !email) {
+    throw new Error("name and email are required");
+  }
+
+  return { role, name, email };
+}
+
 export async function createAccount(formData: FormData) {
   try {
     await requireRole("admin");
 
-    const supabase = createServiceClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    );
+    const supabase = createServiceClient();
 
-    const role = formData.get("role") as string;
-    const name = formData.get("name") as string;
-    const email = formData.get("email") as string;
+    const { role, name, email } = readAccountForm(formData);
     const password = formData.get("password") as string;
 
     const { error } = await supabase.auth.admin.createUser({
       email: email,
       password: password,
-      user_metadata: {
-        display_name: name,
-        role: role,
-      },
+      user_metadata: { display_name: name },
+      // users can edit their own user_metadata, so the role must not go there
+      app_metadata: { role },
       email_confirm: true,
     });
 
@@ -50,21 +83,17 @@ export async function updateAccount(formData: FormData, user: any) {
   try {
     await requireRole("admin");
 
-    const supabase = createServiceClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    );
+    const supabase = createServiceClient();
 
-    const role = formData.get("role") as string;
-    const name = formData.get("name") as string;
-    const email = formData.get("email") as string;
+    await requireManagedAccount(user.id);
+
+    const { role, name, email } = readAccountForm(formData);
 
     const { error } = await supabase.auth.admin.updateUserById(user.id, {
       email: email,
-      user_metadata: {
-        display_name: name,
-        role: role,
-      },
+      user_metadata: { display_name: name },
+      // users can edit their own user_metadata, so the role must not go there
+      app_metadata: { role },
       email_confirm: true,
     });
 
@@ -85,10 +114,9 @@ export async function deleteAccount(user: any) {
   try {
     await requireRole("admin");
 
-    const supabase = createServiceClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    );
+    const supabase = createServiceClient();
+
+    await requireManagedAccount(user.id);
 
     const { error } = await supabase.auth.admin.deleteUser(user.id);
 
@@ -108,6 +136,7 @@ export async function deleteAccount(user: any) {
 export async function deleteStudentFromCourse(user: any) {
   try {
     await requireRole("admin");
+    await requireManagedAccount(user.id);
 
     const supabase = await createClient();
 

@@ -29,7 +29,7 @@ export default function CourseExams({
       {examsError || resultsError ? (
         <ErrorMessage>failed to load exams</ErrorMessage>
       ) : exams && exams.length > 0 ? (
-        currentUser.user.user_metadata.role === "teacher" ? (
+        currentUser.user.app_metadata.role === "teacher" ? (
           exams.map((exam) => {
             return (
               <Link href={`/exam/${exam.id}`} key={exam.id}>

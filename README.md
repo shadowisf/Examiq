@@ -18,6 +18,7 @@ The home page asks who you are (teacher, student or admin) and opens the sign-in
 
 - Create student and teacher accounts (name, email, password, role). Accounts are confirmed straight away, with no email check.
 - Edit an account's name, email or role, or delete it. Deleting a student also removes them from every course they were in.
+- Admin accounts and the three demo accounts can't be changed from the app.
 
 ### For teachers
 
@@ -47,7 +48,7 @@ For fill in the blank, the teacher writes the full sentence and the answer. Stud
 4. While the exam is open:
    - switching to another window or tab covers the page with a "you have been blocked" screen until you come back
    - right-click is disabled
-5. After you submit, the exam links to your result page with your score. Exams past their deadline can't be started.
+5. After you submit, the exam links to your result page with your score. Each exam can be submitted once. Exams past their deadline can't be started or submitted. A teacher can delete a result to let the student try again.
 
 ### What's recorded during an exam
 
@@ -62,7 +63,7 @@ Only teachers see these numbers, on the result page.
 
 ### AI marking
 
-When a student submits, each paragraph or coding answer is sent to an AI model on [OpenRouter](https://openrouter.ai) (`deepseek/deepseek-r1-zero:free`), which is asked to reply "yes" or "no". If the answer is wrong, the model is asked for a short correct answer, which is shown on the result page. Teachers can override any mark by hand.
+When a student submits, each paragraph or coding answer is sent to an AI model on [OpenRouter](https://openrouter.ai) (`openrouter/free` unless `OPEN_ROUTER_MODEL` says otherwise), which is asked to reply "yes" or "no". If the answer is wrong, the model is asked for a short correct answer, which is shown on the result page. Teachers can override any mark by hand. If the AI can't be reached, the exam is still saved and the answer is left for the teacher to mark.
 
 <br>
 
@@ -93,7 +94,7 @@ src/app/
 
 ### Data model
 
-Roles and display names are kept in each Supabase user's `user_metadata` (`role`, `display_name`). Everything else is in three tables:
+Each Supabase user has a `role` in `app_metadata`, which only the server can change, and a `display_name` in `user_metadata`. Everything else is in three tables:
 
 | Table    | Columns used by the app                                                                                                                             |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -101,13 +102,15 @@ Roles and display names are kept in each Supabase user's `user_metadata` (`role`
 | `exam`   | `id` (`E-XXXXXXXX`), `course_id`, `name`, `deadline` (UTC), `author`, `items` (questions as JSON)                                                   |
 | `result` | `id` (`R-XXXXXXXX`), `student_id`, `exam_id`, `contents` (each answer, the correct answer and its status), `gazes`, `inputs`, `blurs`, `created_at` |
 
-The schema and row-level security policies live in the Supabase project; they aren't in this repository.
+The tables live in the Supabase project. The row-level security policies are in [`supabase/policies.sql`](supabase/policies.sql); run that file in the Supabase SQL editor.
 
 ### Security
 
-- Courses, exams and results are read and written with the signed-in user's session, so Supabase row-level security decides what each user can reach.
+- Row-level security limits teachers to their own courses and exams, and to the results of those exams. Students can only read the courses they're in.
+- Students have no database access to exams and results. The server reads for them and leaves out the correct answers and the proctoring records, and only the server can save a result.
+- Roles are in `app_metadata`. Users can edit their own `user_metadata`, so a role there could be faked.
 - Listing and managing accounts uses the Supabase service-role key, which is only used on the server and never reaches the browser.
-- Every server action that creates, changes or deletes data checks the caller's role first: only admins can manage accounts, only teachers can manage courses, exams and results, and only students can submit an exam.
+- Every server action that creates, changes or deletes data checks the caller's role first: only admins can manage accounts, only teachers can manage courses, exams and results, and only students can submit an exam, once, before its deadline, for a course they're in.
 - Exams are marked against the copy stored in the database, not the one sent by the browser.
 - The full student list (with emails) is only sent to admins and teachers.
 - The AI key is only used on the server, and only for marking a submitted exam.
@@ -127,9 +130,10 @@ Create `.env.local` in the project root:
 | Variable                                | What it is                                                                                     |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`              | Your Supabase project URL, e.g. `https://your-project.supabase.co`                             |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`         | The Supabase anon (public) key                                                                 |
-| `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key. Secret: it is only read on the server, never share or commit it |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`         | The Supabase publishable (anon) key                                                                 |
+| `SUPABASE_SERVICE_ROLE_KEY`             | The Supabase secret (service-role) key. Secret: it is only read on the server, never share or commit it |
 | `OPEN_ROUTER_API_KEY`                   | An OpenRouter API key, used to mark paragraph and coding answers                               |
+| `OPEN_ROUTER_MODEL`                     | Optional. The model that marks answers. Defaults to `openrouter/free`                          |
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
@@ -144,7 +148,17 @@ Then:
 npm run dev      # http://localhost:3000 (Turbopack)
 ```
 
-Create the first admin user in the Supabase dashboard with `user_metadata` set to `{ "role": "admin" }`. That admin can then create teachers and students from the app.
+Turn off **Allow new users to sign up** in Supabase (Authentication, Sign In / Providers): admins create the accounts.
+
+Create the first admin user in the Supabase dashboard, then give it the role in the SQL editor:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'
+where email = 'you@example.com';
+```
+
+That admin can then create teachers and students from the app.
 
 ### Other commands
 

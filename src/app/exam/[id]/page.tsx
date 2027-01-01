@@ -2,14 +2,17 @@ import ErrorMessage from "@/app/components/ErrorMessage";
 import InfoMessage from "@/app/components/InfoMessage";
 import ExamForm from "@/app/exam/[id]/components/ExamForm";
 import { redirect } from "next/navigation";
-import { readSingleExam } from "./actions";
 import {
   readAllCourses,
   readCurrentUser,
+  readSingleExam,
 } from "@/app/utils/default/readEntities";
 import ExamOptions from "./components/ExamOptions";
 import { readSingleCourse } from "@/app/course/[id]/actions";
 import { formatDateTimeLocal } from "@/app/utils/default/formatDateTimeLocal";
+
+// marking written answers with the AI can take a while
+export const maxDuration = 60;
 
 export default async function Exam({
   params,

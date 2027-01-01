@@ -11,6 +11,7 @@ import Timer from "./ExamTimer";
 import Blocked from "@/app/components/Blocked";
 import { inputTracker } from "./_InputTracker";
 import { windowTracker } from "./_WindowTracker";
+import { blankOut } from "@/app/utils/default/examItems";
 
 type ExamFormProps = {
   exam: any;
@@ -88,7 +89,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
 
       const result = await createResult(
         formData,
-        exam,
+        exam.id,
         gazeTriggerCount.current,
         combinedInputs,
         windowBlockCount.current
@@ -108,18 +109,18 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
 
       {blocked && <Blocked />}
 
-      {now > deadline && currentUser.user.user_metadata.role === "student" ? (
+      {now > deadline && currentUser.user.app_metadata.role === "student" ? (
         <>
           <section>
             this exam is now expired. please contact your teacher for further
             assistance.
           </section>
         </>
-      ) : startExam || currentUser.user.user_metadata.role === "teacher" ? (
+      ) : startExam || currentUser.user.app_metadata.role === "teacher" ? (
         <>
           {error && <ErrorMessage>{error}</ErrorMessage>}
 
-          {currentUser.user.user_metadata.role === "student" ? (
+          {currentUser.user.app_metadata.role === "student" ? (
             <Timer
               duration={duration}
               onTimeUp={() => {
@@ -141,10 +142,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
                   <span>{index + 1}. </span>
 
                   {item.type == "fill-in-the-blank"
-                    ? item.question.replace(
-                        new RegExp(item.correctAnswer, "i"),
-                        "_____"
-                      )
+                    ? blankOut(item.question, item.correctAnswer)
                     : item.question}
                 </h4>
 
@@ -157,7 +155,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
                           name={`question-${index + 1}`}
                           value={`option-${choiceIndex + 1}`}
                           disabled={
-                            currentUser.user.user_metadata.role === "teacher"
+                            currentUser.user.app_metadata.role === "teacher"
                           }
                         />
                         {choice}
@@ -170,7 +168,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
                   <textarea
                     name={`question-${index + 1}`}
                     placeholder="answer"
-                    disabled={currentUser.user.user_metadata.role === "teacher"}
+                    disabled={currentUser.user.app_metadata.role === "teacher"}
                   />
                 )}
 
@@ -178,7 +176,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
                   <textarea
                     name={`question-${index + 1}`}
                     placeholder="answer"
-                    disabled={currentUser.user.user_metadata.role === "teacher"}
+                    disabled={currentUser.user.app_metadata.role === "teacher"}
                   />
                 )}
 
@@ -186,7 +184,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
                   <input
                     name={`question-${index + 1}`}
                     placeholder="answer"
-                    disabled={currentUser.user.user_metadata.role === "teacher"}
+                    disabled={currentUser.user.app_metadata.role === "teacher"}
                   />
                 )}
 
@@ -198,7 +196,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
                         type="radio"
                         value={"true"}
                         disabled={
-                          currentUser.user.user_metadata.role === "teacher"
+                          currentUser.user.app_metadata.role === "teacher"
                         }
                       />
                       True
@@ -209,7 +207,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
                         type="radio"
                         value={"false"}
                         disabled={
-                          currentUser.user.user_metadata.role === "teacher"
+                          currentUser.user.app_metadata.role === "teacher"
                         }
                       />
                       False
@@ -219,7 +217,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
               </div>
             ))}
 
-            {currentUser.user.user_metadata.role === "student" && (
+            {currentUser.user.app_metadata.role === "student" && (
               <button type="submit">
                 <Image
                   src={"/icons/check.svg"}
@@ -232,7 +230,7 @@ export default function ExamForm({ exam, currentUser }: ExamFormProps) {
           </form>
         </>
       ) : (
-        currentUser.user.user_metadata.role === "student" &&
+        currentUser.user.app_metadata.role === "student" &&
         !isPending && (
           <EyeTracker
             setStartExam={setStartExam}

@@ -1,6 +1,7 @@
 "use client";
 
 import InfoMessage from "@/app/components/InfoMessage";
+import { blankOut } from "@/app/utils/default/examItems";
 
 type ResultFormProps = {
   exam: any;
@@ -29,10 +30,7 @@ export default function ResultForm({
               <h4>
                 {isCorrect ? " ✅" : " ❌"} <span>{index + 1}. </span>
                 {item.type === "fill-in-the-blank"
-                  ? item.question.replace(
-                      new RegExp(item.correctAnswer, "i"),
-                      "_____"
-                    )
+                  ? blankOut(item.question, item.correctAnswer)
                   : item.question}
               </h4>
 
@@ -105,7 +103,7 @@ export default function ResultForm({
       <br />
       <br />
 
-      {currentUser.user.user_metadata.role === "teacher" && (
+      {currentUser.user.app_metadata.role === "teacher" && (
         <section className="cheating-stats-container">
           <div>
             <h4>keyboard inputs</h4>

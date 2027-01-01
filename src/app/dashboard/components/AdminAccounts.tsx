@@ -92,7 +92,7 @@ export default function AdminAccounts({
       );
 
       if (isConfirmed) {
-        if (user.user_metadata.role === "student") {
+        if (user.app_metadata.role === "student") {
           const courseResult = await deleteStudentFromCourse(user);
 
           if (courseResult?.error) {
@@ -110,8 +110,7 @@ export default function AdminAccounts({
   }
 
   return (
-    currentUser.user.user_metadata.role !== "teacher" &&
-    currentUser.user.user_metadata.role !== "student" && (
+    currentUser.user.app_metadata.role === "admin" && (
       <>
         {isPending && <Loading />}
 
