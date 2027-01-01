@@ -128,13 +128,13 @@ Create `.env.local` in the project root:
 | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`              | Your Supabase project URL, e.g. `https://your-project.supabase.co`                             |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`         | The Supabase anon (public) key                                                                 |
-| `NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key. Secret: it is only read on the server, never share or commit it |
+| `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key. Secret: it is only read on the server, never share or commit it |
 | `OPEN_ROUTER_API_KEY`                   | An OpenRouter API key, used to mark paragraph and coding answers                               |
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 OPEN_ROUTER_API_KEY=your-openrouter-key
 ```
 

@@ -15,7 +15,7 @@ export async function createAccount(formData: FormData) {
 
     const supabase = createServiceClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
     const role = formData.get("role") as string;
@@ -52,7 +52,7 @@ export async function updateAccount(formData: FormData, user: any) {
 
     const supabase = createServiceClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
     const role = formData.get("role") as string;
@@ -87,7 +87,7 @@ export async function deleteAccount(user: any) {
 
     const supabase = createServiceClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY!
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
     const { error } = await supabase.auth.admin.deleteUser(user.id);
